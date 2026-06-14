@@ -124,8 +124,8 @@
             this.pnlTop.Name = "pnlTop";
             this.pnlTop.Size = new System.Drawing.Size(1200, 30);
             this.pnlTop.TabIndex = 3;
-            this.pnlTop.MouseDown += new System.Windows.Forms.MouseEventHandler(this.pnlTop_MouseDown);
-            this.pnlTop.MouseMove += new System.Windows.Forms.MouseEventHandler(this.pnlTop_MouseMove);
+            this.pnlTop.MouseDown += new System.Windows.Forms.MouseEventHandler(this.PnlTop_MouseDown);
+            this.pnlTop.MouseMove += new System.Windows.Forms.MouseEventHandler(this.PnlTop_MouseMove);
             // 
             // btnMinimize
             // 
@@ -154,7 +154,7 @@
             this.btnExit.Size = new System.Drawing.Size(35, 30);
             this.btnExit.TabIndex = 2;
             this.btnExit.UseVisualStyleBackColor = true;
-            this.btnExit.Click += new System.EventHandler(this.btnExit_Click);
+            this.btnExit.Click += new System.EventHandler(this.BtnExit_Click);
             // 
             // label1
             // 
@@ -257,7 +257,7 @@
             this.btnCancel_PaymentForm.TabIndex = 42;
             this.btnCancel_PaymentForm.Text = "Cancel";
             this.btnCancel_PaymentForm.UseVisualStyleBackColor = false;
-            this.btnCancel_PaymentForm.Click += new System.EventHandler(this.btnCancel_PaymentForm_Click);
+            this.btnCancel_PaymentForm.Click += new System.EventHandler(this.BtnCancel_PaymentForm_Click);
             // 
             // txtName_PaymentForm
             // 
@@ -271,7 +271,7 @@
             this.txtName_PaymentForm.Size = new System.Drawing.Size(330, 21);
             this.txtName_PaymentForm.TabIndex = 15;
             this.txtName_PaymentForm.Text = "Enter your name";
-            this.txtName_PaymentForm.TextChanged += new System.EventHandler(this.txtName_PaymentForm_TextChanged);
+            this.txtName_PaymentForm.TextChanged += new System.EventHandler(this.TxtName_PaymentForm_TextChanged);
             // 
             // BtnClear_PaymentForm
             // 

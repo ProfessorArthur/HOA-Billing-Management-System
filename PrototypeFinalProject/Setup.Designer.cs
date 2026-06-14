@@ -102,7 +102,7 @@
             this.btnExit.Size = new System.Drawing.Size(41, 30);
             this.btnExit.TabIndex = 2;
             this.btnExit.UseVisualStyleBackColor = true;
-            this.btnExit.Click += new System.EventHandler(this.btnExit_Click);
+            this.btnExit.Click += new System.EventHandler(this.BtnExit_Click);
             // 
             // roundPanel1
             // 
@@ -210,7 +210,7 @@
             this.btnLogin_LoginForm.TabIndex = 19;
             this.btnLogin_LoginForm.Text = "Setup";
             this.btnLogin_LoginForm.UseVisualStyleBackColor = false;
-            this.btnLogin_LoginForm.Click += new System.EventHandler(this.btnLogin_LoginForm_Click);
+            this.btnLogin_LoginForm.Click += new System.EventHandler(this.BtnLogin_LoginForm_Click);
             // 
             // txtUsername_LoginForm
             // 

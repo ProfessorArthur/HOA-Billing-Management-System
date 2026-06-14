@@ -61,7 +61,7 @@
             this.pnlMain.Name = "pnlMain";
             this.pnlMain.Size = new System.Drawing.Size(970, 570);
             this.pnlMain.TabIndex = 9;
-            this.pnlMain.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlMain_Paint);
+            this.pnlMain.Paint += new System.Windows.Forms.PaintEventHandler(this.PnlMain_Paint);
             // 
             // pnlSetting
             // 
@@ -110,7 +110,7 @@
             this.btnExit.Size = new System.Drawing.Size(35, 30);
             this.btnExit.TabIndex = 2;
             this.btnExit.UseVisualStyleBackColor = true;
-            this.btnExit.Click += new System.EventHandler(this.btnExit_Click);
+            this.btnExit.Click += new System.EventHandler(this.BtnExit_Click);
             // 
             // btnMinimize
             // 
@@ -144,9 +144,9 @@
             this.pnlTop.Name = "pnlTop";
             this.pnlTop.Size = new System.Drawing.Size(1200, 30);
             this.pnlTop.TabIndex = 0;
-            this.pnlTop.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlTop_Paint);
-            this.pnlTop.MouseDown += new System.Windows.Forms.MouseEventHandler(this.pnlTop_MouseDown);
-            this.pnlTop.MouseMove += new System.Windows.Forms.MouseEventHandler(this.pnlTop_MouseMove);
+            this.pnlTop.Paint += new System.Windows.Forms.PaintEventHandler(this.PnlTop_Paint);
+            this.pnlTop.MouseDown += new System.Windows.Forms.MouseEventHandler(this.PnlTop_MouseDown);
+            this.pnlTop.MouseMove += new System.Windows.Forms.MouseEventHandler(this.PnlTop_MouseMove);
             // 
             // panel2
             // 
@@ -185,7 +185,7 @@
             this.btnDashboard_MainForm.Text = "Dashboard";
             this.btnDashboard_MainForm.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnDashboard_MainForm.UseVisualStyleBackColor = true;
-            this.btnDashboard_MainForm.Click += new System.EventHandler(this.btnDashboard_MainForm_Click);
+            this.btnDashboard_MainForm.Click += new System.EventHandler(this.BtnDashboard_MainForm_Click);
             // 
             // btnPayment_MainForm
             // 
@@ -222,7 +222,7 @@
             this.btnSetting_MainForm.Text = "Setting";
             this.btnSetting_MainForm.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnSetting_MainForm.UseVisualStyleBackColor = true;
-            this.btnSetting_MainForm.Click += new System.EventHandler(this.btnSetting_MainForm_Click);
+            this.btnSetting_MainForm.Click += new System.EventHandler(this.BtnSetting_MainForm_Click);
             // 
             // btnAdd_MainFormm
             // 
@@ -241,7 +241,7 @@
             this.btnAdd_MainFormm.Text = "Manage Homeowner";
             this.btnAdd_MainFormm.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnAdd_MainFormm.UseVisualStyleBackColor = true;
-            this.btnAdd_MainFormm.Click += new System.EventHandler(this.btnAdd_MainFormm_Click);
+            this.btnAdd_MainFormm.Click += new System.EventHandler(this.BtnAdd_MainFormm_Click);
             // 
             // btnAccount_MainForm
             // 

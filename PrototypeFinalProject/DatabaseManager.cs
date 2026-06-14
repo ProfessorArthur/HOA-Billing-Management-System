@@ -64,7 +64,7 @@ namespace PrototypeFinalProject
             
                 string generateDatabaseScript = ReadEmbeddedSqlFile("InjectUserFirst");  // This contains the script for tables, procedures, etc
                 generateDatabaseScript = generateDatabaseScript.Replace("[username]", username);
-                generateDatabaseScript = generateDatabaseScript.Replace("[password]", HashPassword(password));
+                generateDatabaseScript = generateDatabaseScript.Replace("[password]", SecurityHelper.HashPassword(password));
                 ExecuteSqlScript(generateDatabaseScript, paramConnectionString);
 
                 MessageBox.Show($"Account created successfully", "Account Status", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -216,7 +216,7 @@ namespace PrototypeFinalProject
             // Execute the script for creating the default/first user
             string userCreationScript = ReadEmbeddedSqlFile("RegisterUser");
             userCreationScript = userCreationScript.Replace("[username]", userName);
-            userCreationScript = userCreationScript.Replace("[password]", HashPassword(passWord));
+            userCreationScript = userCreationScript.Replace("[password]", SecurityHelper.HashPassword(passWord));
 
             ExecuteSqlScript(userCreationScript, paramConnectionString);
         }
@@ -224,23 +224,7 @@ namespace PrototypeFinalProject
         /*
          *  MISC
          */
-        private string HashPassword(string password)
-        {
-            // Create a new instance of SHA256
-            using (SHA256 sha256 = SHA256.Create())
-            {
-                // Convert the password to a byte array and compute the hash
-                byte[] bytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
-
-                // Convert the byte array to a hexadecimal string
-                StringBuilder result = new StringBuilder();
-                foreach (byte b in bytes)
-                {
-                    result.Append(b.ToString("x2"));
-                }
-                return result.ToString();
-            }
-        }
+        // HashPassword now delegates to the shared SecurityHelper class
 
         public string GetDatabaseName()
         {

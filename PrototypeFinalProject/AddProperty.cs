@@ -78,9 +78,8 @@ namespace PrototypeFinalProject
                     parsedDate = date_PaymentForm.Value;
                 }
 
-                float convertFloat = 0;
 
-                if (!float.TryParse(txtLotSize_PaymentForm.Text, out convertFloat))
+                if (!float.TryParse(txtLotSize_PaymentForm.Text, out global::System.Single convertFloat))
                 {
                     MessageBox.Show("Invalid lot size entered. Please check the input.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
@@ -92,27 +91,25 @@ namespace PrototypeFinalProject
                  * INSERT INTO Property_Status (property_id, remarks_status, issues_and_concerns, tie_up_centralized, remarks_renter_assume)
                     VALUES (@property_id, @remarks_status, @issues_and_concerns, @tie_up_centralized, @remarks_renter_assume);
                  */
-                float convertMembership, convertHoa, convertBalance;
-                int convertNoOfMonths;
-                if (!float.TryParse(txtBoxMembershipFee_PaymentForm.Text, out convertMembership))
+                if (!float.TryParse(txtBoxMembershipFee_PaymentForm.Text, out global::System.Single convertMembership))
                 {
                     MessageBox.Show("Invalid membership fee entered. Please check the input.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
 
-                if (!float.TryParse(txtBoxHoaMonthly_PaymentForm.Text, out convertHoa))
+                if (!float.TryParse(txtBoxHoaMonthly_PaymentForm.Text, out global::System.Single convertHoa))
                 {
                     MessageBox.Show("Invalid Hoa Monthly entered. Please check the input.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
 
-                if (!float.TryParse(txtBoxBalance_PaymentForm.Text, out convertBalance))
+                if (!float.TryParse(txtBoxBalance_PaymentForm.Text, out global::System.Single convertBalance))
                 {
                     MessageBox.Show("Invalid Balance entered. Please check the input.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
                 }
 
-                if (!int.TryParse(txtBoxNOMonths_PaymentForm.Text, out convertNoOfMonths))
+                if (!int.TryParse(txtBoxNOMonths_PaymentForm.Text, out global::System.Int32 convertNoOfMonths))
                 {
                     MessageBox.Show("Invalid No Of Months entered. Please check the input.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                     return;
@@ -136,6 +133,18 @@ namespace PrototypeFinalProject
 
         }
 
+        private string GetProcedureName(string operation, string entity)
+        {
+            // Maps operation + entity to the correct stored procedure name safely
+            return operation switch
+            {
+                "INSERT" => (global::System.String)("INSERT" + entity),
+                "UPDATE" => (global::System.String)("UPDATE" + entity),
+                "DELETE" => (global::System.String)("DELETE" + entity),
+                _ => throw new ArgumentException($"Invalid operation: {operation}"),
+            };
+        }
+
         private void StartCrudOperationProcessHomeowner(string operation, string paramName, string paramNumber, string paramEmail)
         {
             string selectedDatabase = databaseName; // Get the selected database name
@@ -144,33 +153,31 @@ namespace PrototypeFinalProject
             string email = paramEmail;
 
             string connectionString = DatabaseCredentials();
-            using (SqlConnection insertHomeowner = new SqlConnection(connectionString))
+            using SqlConnection insertHomeowner = new SqlConnection(connectionString);
+            SqlCommand cmd = new SqlCommand(GetProcedureName(operation, "Homeowner"), insertHomeowner);
+            cmd.CommandType = System.Data.CommandType.StoredProcedure;
+
+            if (homeowner != 0)
             {
-                SqlCommand cmd = new SqlCommand($"{operation}Homeowner", insertHomeowner);
-                cmd.CommandType = System.Data.CommandType.StoredProcedure;
-
-                if (homeowner != 0)
-                {
-                    cmd.Parameters.AddWithValue("@HomeownerId", homeowner);
-                }
-                cmd.Parameters.AddWithValue("@DatabaseName", selectedDatabase);
-                cmd.Parameters.AddWithValue("@Name", name);
-                cmd.Parameters.AddWithValue("@ContactNo", contactNo);
-                cmd.Parameters.AddWithValue("@Email", email);
+                cmd.Parameters.AddWithValue("@HomeownerId", homeowner);
+            }
+            cmd.Parameters.AddWithValue("@DatabaseName", selectedDatabase);
+            cmd.Parameters.AddWithValue("@Name", name);
+            cmd.Parameters.AddWithValue("@ContactNo", contactNo);
+            cmd.Parameters.AddWithValue("@Email", email);
 
 
 
-                try
-                {
-                    insertHomeowner.Open();
-                    cmd.ExecuteNonQuery();
-                    MessageBox.Show("Data inserted successfully!");
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("Insert New Homeowner Error: StartCrudOperationProcessHomeowner - " + ex.Message, "Error");
-                    return;
-                }
+            try
+            {
+                insertHomeowner.Open();
+                cmd.ExecuteNonQuery();
+                MessageBox.Show("Data inserted successfully!");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Insert New Homeowner Error: StartCrudOperationProcessHomeowner - " + ex.Message, "Error");
+                return;
             }
         }
 
@@ -183,48 +190,46 @@ namespace PrototypeFinalProject
             DateTime? date = paramDate;
             string lot = paramLot;
             string connectionString = DatabaseCredentials();
-            using (SqlConnection insertProperty = new SqlConnection(connectionString))
+            using SqlConnection insertProperty = new SqlConnection(connectionString);
+            insertProperty.Open();
+            SqlCommand cmd = new SqlCommand(GetProcedureName(operation, "Property"), insertProperty)
             {
-                insertProperty.Open();
-                SqlCommand cmd = new SqlCommand($"{operation}Property", insertProperty); // not using "using"
-                cmd.CommandType = System.Data.CommandType.StoredProcedure;
+                CommandType = System.Data.CommandType.StoredProcedure
+            };
 
-                if (property != 0)
-                {
-                    cmd.Parameters.AddWithValue("@DatabaseName", selectedDatabase);
-                    cmd.Parameters.AddWithValue("@PropertyId", property);
-                    cmd.Parameters.AddWithValue("@Block", block);
-                    cmd.Parameters.AddWithValue("@LotSize", lotSize);
-                    cmd.Parameters.AddWithValue("@Street", street);
-                    cmd.Parameters.AddWithValue("@DateOfTurnOver", date);
-                    cmd.Parameters.AddWithValue("@lot", lot);
-                }
-                else
-                {
-                    cmd.Parameters.AddWithValue("@DatabaseName", selectedDatabase);
-                    cmd.Parameters.AddWithValue("@HomeownerId", CheckIfHomeownerExists(name));
-                    cmd.Parameters.AddWithValue("@Block", block);
-                    cmd.Parameters.AddWithValue("@LotSize", lotSize);
-                    cmd.Parameters.AddWithValue("@Street", street);
-                    cmd.Parameters.AddWithValue("@DateOfTurnOver", date);
-                    cmd.Parameters.AddWithValue("@lot", lot);
-                }
-            
-             
+            if (property != 0)
+            {
+                cmd.Parameters.AddWithValue("@DatabaseName", selectedDatabase);
+                cmd.Parameters.AddWithValue("@PropertyId", property);
+                cmd.Parameters.AddWithValue("@Block", block);
+                cmd.Parameters.AddWithValue("@LotSize", lotSize);
+                cmd.Parameters.AddWithValue("@Street", street);
+                cmd.Parameters.AddWithValue("@DateOfTurnOver", date);
+                cmd.Parameters.AddWithValue("@lot", lot);
+            }
+            else
+            {
+                cmd.Parameters.AddWithValue("@DatabaseName", selectedDatabase);
+                cmd.Parameters.AddWithValue("@HomeownerId", CheckIfHomeownerExists(name));
+                cmd.Parameters.AddWithValue("@Block", block);
+                cmd.Parameters.AddWithValue("@LotSize", lotSize);
+                cmd.Parameters.AddWithValue("@Street", street);
+                cmd.Parameters.AddWithValue("@DateOfTurnOver", date);
+                cmd.Parameters.AddWithValue("@lot", lot);
+            }
 
 
-                try
-                {
-
-                    cmd.ExecuteNonQuery();
-                    MessageBox.Show("Data inserted successfully!");
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("Insert New Property Error: StartCrudOperationProcessProperty - " + ex.Message, "Error");
-                }
 
 
+            try
+            {
+
+                cmd.ExecuteNonQuery();
+                MessageBox.Show("Data inserted successfully!");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Insert New Property Error: StartCrudOperationProcessProperty - " + ex.Message, "Error");
             }
 
         }
@@ -235,59 +240,55 @@ namespace PrototypeFinalProject
       
             string selectedDatabase = databaseName;
             string connectionString = DatabaseCredentials();
-                
-            using (SqlConnection insertPropertyStatus = new SqlConnection(connectionString))
+
+            using SqlConnection insertPropertyStatus = new SqlConnection(connectionString);
+            using SqlCommand cmd = new SqlCommand(GetProcedureName(operation, "PropertyStatus"), insertPropertyStatus);
+            cmd.CommandType = System.Data.CommandType.StoredProcedure;
+
+            /*
+             *  @property_id INT,
+                @remarks_status VARCHAR(100),
+                @issues_and_concerns TEXT,
+                @tie_up_centralized VARCHAR(100),
+                @remarks_renter_assume VARCHAR(100)
+             */
+            /*
+             *   @DatabaseName NVARCHAR(100),
+                    @PropertyId INT,   -- PropertyId to identify the property
+                    @RemarksStatus VARCHAR(100),
+                    @issues_and_concerns TEXT,
+                    @TieUpCentralized VARCHAR(100),
+                    @RemarksRenterAssume VARCHAR(100)
+             */
+            if (property != 0)
             {
-                using (SqlCommand cmd = new SqlCommand($"{operation}PropertyStatus", insertPropertyStatus))
-                {
-                    cmd.CommandType = System.Data.CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@DatabaseName", selectedDatabase);
+                cmd.Parameters.AddWithValue("@PropertyId", property);
+                cmd.Parameters.AddWithValue("@RemarksStatus", paramRemark);
+                cmd.Parameters.AddWithValue("@issues_and_concerns", paramIssuesAndConcerns);
+                cmd.Parameters.AddWithValue("@TieUpCentralized", paramTieUp);
+                cmd.Parameters.AddWithValue("@RemarksRenterAssume", renters);
+            }
+            else
+            {
+                cmd.Parameters.AddWithValue("@DatabaseName", selectedDatabase);
+                cmd.Parameters.AddWithValue("@property_id", FetchPropertyId(CheckIfHomeownerExists(name)));
+                cmd.Parameters.AddWithValue("@remarks_status", paramRemark);
+                cmd.Parameters.AddWithValue("@issues_and_concerns", paramIssuesAndConcerns);
+                cmd.Parameters.AddWithValue("@tie_up_centralized", paramTieUp);
+                cmd.Parameters.AddWithValue("@remarks_renter_assume", renters);
+            }
 
-                    /*
-                     *  @property_id INT,
-                        @remarks_status VARCHAR(100),
-                        @issues_and_concerns TEXT,
-                        @tie_up_centralized VARCHAR(100),
-                        @remarks_renter_assume VARCHAR(100)
-                     */
-                    /*
-                     *   @DatabaseName NVARCHAR(100),
-                            @PropertyId INT,   -- PropertyId to identify the property
-                            @RemarksStatus VARCHAR(100),
-                            @issues_and_concerns TEXT,
-                            @TieUpCentralized VARCHAR(100),
-                            @RemarksRenterAssume VARCHAR(100)
-                     */
-                    if (property != 0)
-                    {
-                        cmd.Parameters.AddWithValue("@DatabaseName", selectedDatabase);
-                        cmd.Parameters.AddWithValue("@PropertyId", property);
-                        cmd.Parameters.AddWithValue("@RemarksStatus", paramRemark);
-                        cmd.Parameters.AddWithValue("@issues_and_concerns", paramIssuesAndConcerns);
-                        cmd.Parameters.AddWithValue("@TieUpCentralized", paramTieUp);
-                        cmd.Parameters.AddWithValue("@RemarksRenterAssume", renters);
-                    }
-                    else
-                    {
-                        cmd.Parameters.AddWithValue("@DatabaseName", selectedDatabase);
-                        cmd.Parameters.AddWithValue("@property_id", FetchPropertyId(CheckIfHomeownerExists(name)));
-                        cmd.Parameters.AddWithValue("@remarks_status", paramRemark);
-                        cmd.Parameters.AddWithValue("@issues_and_concerns", paramIssuesAndConcerns);
-                        cmd.Parameters.AddWithValue("@tie_up_centralized", paramTieUp);
-                        cmd.Parameters.AddWithValue("@remarks_renter_assume", renters);
-                    }
 
-                       
-                    try
-                    {
-                        insertPropertyStatus.Open();
-                        cmd.ExecuteNonQuery();
-                        MessageBox.Show("Data inserted successfully!");
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show("Insert New Property Status Error: StartCrudOperationInsertPropertyStatus - " + ex.Message, "Error");
-                    }
-                }
+            try
+            {
+                insertPropertyStatus.Open();
+                cmd.ExecuteNonQuery();
+                MessageBox.Show("Data inserted successfully!");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Insert New Property Status Error: StartCrudOperationInsertPropertyStatus - " + ex.Message, "Error");
             }
         }
 
@@ -296,106 +297,102 @@ namespace PrototypeFinalProject
             string selectedDatabase = databaseName;  // Database name that you want to insert data into
             string connectionString = DatabaseCredentials();
 
-            using (SqlConnection insertPayment = new SqlConnection(connectionString))
+            using SqlConnection insertPayment = new SqlConnection(connectionString);
+            using SqlCommand cmd = new SqlCommand(GetProcedureName(operation, "Payment"), insertPayment);
+            insertPayment.Open();
+            cmd.CommandType = CommandType.StoredProcedure;
+
+
+
+
+
+            /*
+           *  @DatabaseName NVARCHAR(100),
+              @HomeownerId INT,  -- HomeownerId to identify the homeowner's payment record
+              @PropertyId INT,   -- PropertyId to identify the specific payment record for the property
+              @RecentPayment VARCHAR(40) = NULL,
+              @MembershipFee DECIMAL(10, 2),
+              @HoaMonthly DECIMAL(10, 2),
+              @Balance DECIMAL(10, 2),
+              @NoOfMonths INT,
+              @LastPayment DATE = NULL
+           */
+            // Pass parameters to the stored procedure
+
+            if (property != 0 || homeowner != 0)
             {
-                using (SqlCommand cmd = new SqlCommand($"{operation}Payment", insertPayment))
+                cmd.Parameters.AddWithValue("@DatabaseName", selectedDatabase);  // P
+                cmd.Parameters.AddWithValue("@PropertyId", property);
+                cmd.Parameters.AddWithValue("@HomeownerId", homeowner);
+
+
+                cmd.Parameters.AddWithValue("@MembershipFee", membershipFee);
+                cmd.Parameters.AddWithValue("@HoaMonthly", hoaMonthly);
+                cmd.Parameters.AddWithValue("@Balance", balance);
+                cmd.Parameters.AddWithValue("@NoOfMonths", noOfMonths);
+
+                /*
+                 *  Note this can be redundant, it needs to be fixed later on.
+                 */
+                if (!string.IsNullOrEmpty(recentPayment))
                 {
-                    insertPayment.Open();
-                    cmd.CommandType = CommandType.StoredProcedure;
-
-
-                  
-
-                 
-                    /*
-                   *  @DatabaseName NVARCHAR(100),
-                      @HomeownerId INT,  -- HomeownerId to identify the homeowner's payment record
-                      @PropertyId INT,   -- PropertyId to identify the specific payment record for the property
-                      @RecentPayment VARCHAR(40) = NULL,
-                      @MembershipFee DECIMAL(10, 2),
-                      @HoaMonthly DECIMAL(10, 2),
-                      @Balance DECIMAL(10, 2),
-                      @NoOfMonths INT,
-                      @LastPayment DATE = NULL
-                   */
-                    // Pass parameters to the stored procedure
-
-                    if (property != 0 || homeowner != 0)
-                    {
-                        cmd.Parameters.AddWithValue("@DatabaseName", selectedDatabase);  // P
-                        cmd.Parameters.AddWithValue("@PropertyId", property);
-                        cmd.Parameters.AddWithValue("@HomeownerId", homeowner);
-
-
-                        cmd.Parameters.AddWithValue("@MembershipFee", membershipFee);
-                        cmd.Parameters.AddWithValue("@HoaMonthly", hoaMonthly);
-                        cmd.Parameters.AddWithValue("@Balance", balance);
-                        cmd.Parameters.AddWithValue("@NoOfMonths", noOfMonths);
-
-                        /*
-                         *  Note this can be redundant, it needs to be fixed later on.
-                         */
-                        if (!string.IsNullOrEmpty(recentPayment))
-                        {
-                            cmd.Parameters.AddWithValue("@RecentPayment", recentPayment);
-                        }
-                        else
-                        {
-                            cmd.Parameters.AddWithValue("@RecentPayment", DBNull.Value);  // Handle null value
-                        }
-                        if (lastPayment.HasValue)
-                        {
-                            cmd.Parameters.AddWithValue("@LastPayment", lastPayment.Value);
-                        }
-                        else
-                        {
-                            cmd.Parameters.AddWithValue("@LastPayment", DBNull.Value);  // Handle null value
-                        }
-
-
-                    }
-                    else
-                    {
-                        if (!string.IsNullOrEmpty(recentPayment))
-                        {
-                            cmd.Parameters.AddWithValue("@recent_payment", recentPayment);
-                        }
-                        else
-                        {
-                            cmd.Parameters.AddWithValue("@recent_payment", DBNull.Value);  // Handle null value
-                        }
-
-                        if (lastPayment.HasValue)
-                        {
-                            cmd.Parameters.AddWithValue("@last_payment", lastPayment.Value);
-                        }
-                        else
-                        {
-                            cmd.Parameters.AddWithValue("@last_payment", DBNull.Value);  // Handle null value
-                        }
-                        cmd.Parameters.AddWithValue("@DatabaseName", selectedDatabase);  // Pass database name
-                        cmd.Parameters.AddWithValue("@homeowner_id", CheckIfHomeownerExists(name));  // Check for homeowner ID
-                        cmd.Parameters.AddWithValue("@property_id", FetchPropertyId(CheckIfHomeownerExists(name)));  // Check for property ID
-                        cmd.Parameters.AddWithValue("@membership_fee", membershipFee);
-                        cmd.Parameters.AddWithValue("@hoa_monthly", hoaMonthly);
-                        cmd.Parameters.AddWithValue("@balance", balance);
-                        cmd.Parameters.AddWithValue("@no_of_months", noOfMonths);
-                    }
-               
-
-                    // Handle last_payment
-                  
-
-                    try
-                    {
-                        cmd.ExecuteNonQuery();
-                        MessageBox.Show("Data inserted successfully!"); // Remove later
-                    }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show("Insert New Property Status Error: StartCrudOperationInsertPayment - " + ex.Message, "Error");
-                    }
+                    cmd.Parameters.AddWithValue("@RecentPayment", recentPayment);
                 }
+                else
+                {
+                    cmd.Parameters.AddWithValue("@RecentPayment", DBNull.Value);  // Handle null value
+                }
+                if (lastPayment.HasValue)
+                {
+                    cmd.Parameters.AddWithValue("@LastPayment", lastPayment.Value);
+                }
+                else
+                {
+                    cmd.Parameters.AddWithValue("@LastPayment", DBNull.Value);  // Handle null value
+                }
+
+
+            }
+            else
+            {
+                if (!string.IsNullOrEmpty(recentPayment))
+                {
+                    cmd.Parameters.AddWithValue("@recent_payment", recentPayment);
+                }
+                else
+                {
+                    cmd.Parameters.AddWithValue("@recent_payment", DBNull.Value);  // Handle null value
+                }
+
+                if (lastPayment.HasValue)
+                {
+                    cmd.Parameters.AddWithValue("@last_payment", lastPayment.Value);
+                }
+                else
+                {
+                    cmd.Parameters.AddWithValue("@last_payment", DBNull.Value);  // Handle null value
+                }
+                cmd.Parameters.AddWithValue("@DatabaseName", selectedDatabase);  // Pass database name
+                cmd.Parameters.AddWithValue("@homeowner_id", CheckIfHomeownerExists(name));  // Check for homeowner ID
+                cmd.Parameters.AddWithValue("@property_id", FetchPropertyId(CheckIfHomeownerExists(name)));  // Check for property ID
+                cmd.Parameters.AddWithValue("@membership_fee", membershipFee);
+                cmd.Parameters.AddWithValue("@hoa_monthly", hoaMonthly);
+                cmd.Parameters.AddWithValue("@balance", balance);
+                cmd.Parameters.AddWithValue("@no_of_months", noOfMonths);
+            }
+
+
+            // Handle last_payment
+
+
+            try
+            {
+                cmd.ExecuteNonQuery();
+                MessageBox.Show("Data inserted successfully!"); // Remove later
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Insert New Property Status Error: StartCrudOperationInsertPayment - " + ex.Message, "Error");
             }
         }
 
@@ -416,23 +413,19 @@ namespace PrototypeFinalProject
 
             try
             {
-                using (SqlConnection fetchProperty = new SqlConnection(connectionString))
-                {
-                    fetchProperty.Open();
-                    using (SqlCommand cmd = new SqlCommand("FetchPropertyId", fetchProperty))
-                    {
-                        cmd.CommandType = CommandType.StoredProcedure;
-                        cmd.Parameters.AddWithValue("@DatabaseName", selectedDatabase);
-                        cmd.Parameters.AddWithValue("@homeowner_id", homeowner_id);
+                using SqlConnection fetchProperty = new SqlConnection(connectionString);
+                fetchProperty.Open();
+                using SqlCommand cmd = new SqlCommand("FetchPropertyId", fetchProperty);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@DatabaseName", selectedDatabase);
+                cmd.Parameters.AddWithValue("@homeowner_id", homeowner_id);
 
-                        cmd.Parameters.Add(propertyIdParam);
+                cmd.Parameters.Add(propertyIdParam);
 
-                        cmd.ExecuteNonQuery();
+                cmd.ExecuteNonQuery();
 
-                        Debug.WriteLine((int)propertyIdParam.Value);
-                        return (int)propertyIdParam.Value;
-                    }
-                }
+                Debug.WriteLine((int)propertyIdParam.Value);
+                return (int)propertyIdParam.Value;
             }
             catch (SqlException ex)
             {
@@ -445,63 +438,56 @@ namespace PrototypeFinalProject
         public void FetchExistingHomeownerFullDetails(int homeowner_id, string database)
         {
             string connectionString = DatabaseCredentials();
-            using (SqlConnection connection = new SqlConnection(connectionString))
+            using SqlConnection connection = new SqlConnection(connectionString);
+            using SqlCommand cmd = new SqlCommand("GetHomeownerPropertyDetails", connection);
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            // Add the parameters
+            cmd.Parameters.AddWithValue("@database_name", database);
+            cmd.Parameters.AddWithValue("@homeowner_id", homeowner_id);
+            cmd.Parameters.AddWithValue("@property_id", FetchPropertyId(homeowner_id));
+            connection.Open();
+
+            try
             {
-                using (SqlCommand cmd = new SqlCommand("GetHomeownerPropertyDetails", connection))
+                using SqlDataReader reader = cmd.ExecuteReader();
+                while (reader.Read())
                 {
-                    cmd.CommandType = CommandType.StoredProcedure;
+                    // Homeowners
+                    txtName_PaymentForm.Text = reader["name"].ToString();
+                    txtNumber_PaymentForm.Text = reader["contact_no"].ToString();
+                    txtEmail_PaymentForm.Text = reader["email"].ToString();
 
-                    // Add the parameters
-                    cmd.Parameters.AddWithValue("@database_name", database);
-                    cmd.Parameters.AddWithValue("@homeowner_id", homeowner_id);
-                    cmd.Parameters.AddWithValue("@property_id", FetchPropertyId(homeowner_id));
-                    connection.Open();
+                    // Properties
+                    txtBlock_PaymentForm.Text = reader["block"].ToString();
+                    txtLotSize_PaymentForm.Text = reader["lot_size"].ToString();
+                    txtStreet_PaymentForm.Text = reader["street"].ToString();
+                    date_PaymentForm.Value = Convert.ToDateTime(reader["date_of_turn_over"]);
+                    txtLot_PaymentForm.Text = reader["lot"].ToString();
 
-                    try
-                    {
-                        using (SqlDataReader reader = cmd.ExecuteReader())
-                        {
-                            while (reader.Read())
-                            {
-                                // Homeowners
-                                txtName_PaymentForm.Text = reader["name"].ToString();
-                                txtNumber_PaymentForm.Text = reader["contact_no"].ToString();
-                                txtEmail_PaymentForm.Text = reader["email"].ToString();
+                    //Property Status
+                    txtBoxRemarkStatus_PaymentForm.Text = reader["remarks_status"].ToString();
+                    txtBoxIssuesAndConcern_PaymentForm.Text = reader["issues_and_concerns"].ToString();
+                    txtBoxTieUp_PaymentForm.Text = reader["tie_up_centralized"].ToString();
+                    txtBoxRenterAssume_PaymentForm.Text = reader["remarks_renter_assume"].ToString();
 
-                                // Properties
-                                txtBlock_PaymentForm.Text = reader["block"].ToString();
-                                txtLotSize_PaymentForm.Text = reader["lot_size"].ToString();
-                                txtStreet_PaymentForm.Text = reader["street"].ToString();
-                                date_PaymentForm.Value = Convert.ToDateTime(reader["date_of_turn_over"]);
-                                txtLot_PaymentForm.Text = reader["lot"].ToString();
+                    // Payments
+                    txtBoxRecentPayment_PaymentForm.Text = reader["recent_payment"].ToString();
+                    txtBoxMembershipFee_PaymentForm.Text = reader["membership_fee"].ToString();
+                    txtBoxHoaMonthly_PaymentForm.Text = reader["hoa_monthly"].ToString();
+                    txtBoxBalance_PaymentForm.Text = reader["balance"].ToString();
+                    txtBoxNOMonths_PaymentForm.Text = reader["no_of_months"].ToString();
+                    dateTimeLastPayment_PaymentForm.Value = Convert.ToDateTime(reader["last_payment"]);
 
-                                //Property Status
-                                txtBoxRemarkStatus_PaymentForm.Text = reader["remarks_status"].ToString();
-                                txtBoxIssuesAndConcern_PaymentForm.Text = reader["issues_and_concerns"].ToString();                  
-                                txtBoxTieUp_PaymentForm.Text = reader["tie_up_centralized"].ToString();
-                                txtBoxRenterAssume_PaymentForm.Text = reader["remarks_renter_assume"].ToString();
-
-                                // Payments
-                                txtBoxRecentPayment_PaymentForm.Text = reader["recent_payment"].ToString();                         
-                                txtBoxMembershipFee_PaymentForm.Text = reader["membership_fee"].ToString();
-                                txtBoxHoaMonthly_PaymentForm.Text = reader["hoa_monthly"].ToString();
-                                txtBoxBalance_PaymentForm.Text = reader["balance"].ToString();
-                                txtBoxNOMonths_PaymentForm.Text = reader["no_of_months"].ToString();
-                                dateTimeLastPayment_PaymentForm.Value = Convert.ToDateTime(reader["last_payment"]);
-
-                                property = Convert.ToInt32(reader["property_id"]);
-                                homeowner = Convert.ToInt32(reader["homeowner_id"]);
-                            }
-                        }
-
-
-                    }
-                    catch (SqlException ex)
-                    {
-                        MessageBox.Show($"Fetching Homeowner Error: FetchExistingHomeownerFullDetails - {ex}", "Error");
-                    }
+                    property = Convert.ToInt32(reader["property_id"]);
+                    homeowner = Convert.ToInt32(reader["homeowner_id"]);
                 }
 
+
+            }
+            catch (SqlException ex)
+            {
+                MessageBox.Show($"Fetching Homeowner Error: FetchExistingHomeownerFullDetails - {ex}", "Error");
             }
         }
 
@@ -519,35 +505,30 @@ namespace PrototypeFinalProject
                 Direction = ParameterDirection.Output
             };
 
-            using (SqlConnection checkExist = new SqlConnection(connectionString))
+            using SqlConnection checkExist = new SqlConnection(connectionString);
+            try
             {
-                try
-                {
-                    checkExist.Open();
-                    using (SqlCommand cmd = new SqlCommand("CheckIfHomeownerExists", checkExist))
-                    {
-                        cmd.CommandType = CommandType.StoredProcedure;
+                checkExist.Open();
+                using SqlCommand cmd = new SqlCommand("CheckIfHomeownerExists", checkExist);
+                cmd.CommandType = CommandType.StoredProcedure;
 
-                        // Add input parameter for the homeowner's name
-                        cmd.Parameters.AddWithValue("@DatabaseName", selectedDatabase);
-                        cmd.Parameters.AddWithValue("@homeowner_name", homeownerName);
+                // Add input parameter for the homeowner's name
+                cmd.Parameters.AddWithValue("@DatabaseName", selectedDatabase);
+                cmd.Parameters.AddWithValue("@homeowner_name", homeownerName);
 
-                        // Add the output parameter for the homeowner_id
-                        cmd.Parameters.Add(homeownerIdParam);
+                // Add the output parameter for the homeowner_id
+                cmd.Parameters.Add(homeownerIdParam);
 
-                        // Execute the command
-                        cmd.ExecuteNonQuery();
+                // Execute the command
+                cmd.ExecuteNonQuery();
 
-                        // Retrieve the output parameter value
-                        return (int)homeownerIdParam.Value;  // If no homeowner found, it will be -1
-                    }
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("Check Homeowner Error: CheckIfHomeownerExist - " + ex.Message, "Error");
-                    return -1;
-                }
-
+                // Retrieve the output parameter value
+                return (int)homeownerIdParam.Value;  // If no homeowner found, it will be -1
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Check Homeowner Error: CheckIfHomeownerExist - " + ex.Message, "Error");
+                return -1;
             }
 
         }
@@ -578,7 +559,7 @@ namespace PrototypeFinalProject
         {
             if (_instance == null || _instance.IsDisposed)
             {
-                _instance = new PaymentForm();
+                _instance = new ManageHomeowner();
             }
 
             return _instance;
@@ -588,7 +569,7 @@ namespace PrototypeFinalProject
         {
             if (_instance == null || _instance.IsDisposed)
             {
-                _instance = new PaymentForm();
+                _instance = new ManageHomeowner();
             }
             _instance.Show();
             _instance.BringToFront();
@@ -627,17 +608,17 @@ namespace PrototypeFinalProject
             SetRoundedCorners(10);
         }
 
-        private void btnExit_Click(object sender, EventArgs e)
+        private void BtnExit_Click(object sender, EventArgs e)
         {
             Hide();
         }
 
-        private void pnlTop_MouseDown(object sender, MouseEventArgs e)
+        private void PnlTop_MouseDown(object sender, MouseEventArgs e)
         {
             mouseLocation = new Point(-e.X, -e.Y);
         }
 
-        private void pnlTop_MouseMove(object sender, MouseEventArgs e)
+        private void PnlTop_MouseMove(object sender, MouseEventArgs e)
         {
             if (e.Button == MouseButtons.Left)
             {
@@ -647,7 +628,7 @@ namespace PrototypeFinalProject
             }
         }
 
-        private void btnCancel_PaymentForm_Click(object sender, EventArgs e)
+        private void BtnCancel_PaymentForm_Click(object sender, EventArgs e)
         {
             Hide();
         }
@@ -673,7 +654,7 @@ namespace PrototypeFinalProject
         }
 
 
-        private void txtName_PaymentForm_TextChanged(object sender, EventArgs e)
+        private void TxtName_PaymentForm_TextChanged(object sender, EventArgs e)
         {
 
         }

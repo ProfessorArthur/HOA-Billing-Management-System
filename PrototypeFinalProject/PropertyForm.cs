@@ -17,12 +17,12 @@ namespace PrototypeFinalProject
     public partial class PropertyForm : Form
     {
         private static PropertyForm _instance;
-        private static PaymentForm inputForm = PaymentForm.GetInstance();
+        private static readonly PaymentForm inputForm = PaymentForm.GetInstance();
         private int homeownerid = 0;
         private int propertyid = 0;
         private string connectionString;
         private string databaseName;
-        CrudOperationManager crud = CrudOperationManager.GetInstance();
+        readonly CrudOperationManager crud = CrudOperationManager.GetInstance();
 
         public PropertyForm()
         {
@@ -37,10 +37,10 @@ namespace PrototypeFinalProject
 
         public void EventHandlers()
         {
-            this.dataGridViewPropertyForm.CellContentDoubleClick += PropertyToPayment;
-            this.dataGridViewPropertyForm.CellClick += PropertySelect;
-            this.btnInsertProperty.Click += InsertHomeownerProperty;
-            this.btnUpdateProperty.Click += UpdateHomeownerProperty;
+            dataGridViewPropertyForm.CellContentDoubleClick += PropertyToPayment;
+            dataGridViewPropertyForm.CellClick += PropertySelect;
+            btnInsertProperty.Click += InsertHomeownerProperty;
+            btnUpdateProperty.Click += UpdateHomeownerProperty;
             //this.btnUpdateProperty.Click += UpdateHomeownerProperty;
            
         }
@@ -60,9 +60,9 @@ namespace PrototypeFinalProject
             homeownerid = paramHomeownerId;
         }
 
-        private void btnExit_Click(object sender, EventArgs e)
+        private void BtnExit_Click(object sender, EventArgs e)
         {
-            this.Close();
+            Close();
         }
 
         public void SetConnectionString(string paramConnectionString)
@@ -149,7 +149,6 @@ namespace PrototypeFinalProject
             if (e.RowIndex >= 0) // Ensure it's not the header row
             {
                 var selectedRow = dataGridViewPropertyForm.Rows[e.RowIndex];
-                int propertyId = 0;
                 foreach (DataGridViewColumn column in dataGridViewPropertyForm.Columns)
                 {
                     // Check if the column header matches "homeowner_id"

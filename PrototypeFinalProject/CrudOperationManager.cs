@@ -143,7 +143,7 @@ namespace PrototypeFinalProject
             {
                 using (SqlCommand cmd = new SqlCommand("INSERTProperty"))
                 {
-                    cmd.CommandType = System.Data.CommandType.StoredProcedure;
+                    cmd.CommandType = CommandType.StoredProcedure;
 
                     cmd.Parameters.AddWithValue("@DatabaseName", databaseName);
                     cmd.Parameters.AddWithValue("@HomeownerId", CheckIfHomeownerExists(paramName));
@@ -172,7 +172,7 @@ namespace PrototypeFinalProject
             {
                 using (SqlCommand cmd = new SqlCommand("INSERTPropertyStatus"))
                 {
-                    cmd.CommandType = System.Data.CommandType.StoredProcedure;
+                    cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@DatabaseName", databaseName);
                     cmd.Parameters.AddWithValue("@property_id", FetchPropertyId(CheckIfHomeownerExists(paramName)));
                     cmd.Parameters.AddWithValue("@remarks_status", paramRemarkStatus);
@@ -200,7 +200,7 @@ namespace PrototypeFinalProject
             {
                 using (SqlCommand cmd = new SqlCommand("UPDATEProperty"))
                 {
-                    cmd.CommandType = System.Data.CommandType.StoredProcedure;
+                    cmd.CommandType = CommandType.StoredProcedure;
 
                     cmd.Parameters.AddWithValue("@DatabaseName", databaseName);
                     cmd.Parameters.AddWithValue("@PropertyId", FetchPropertyId(CheckIfHomeownerExists(paramName)));
@@ -231,7 +231,7 @@ namespace PrototypeFinalProject
             {
                 using (SqlCommand cmd = new SqlCommand("UPDATEPropertyStatus"))
                 {
-                    cmd.CommandType = System.Data.CommandType.StoredProcedure;
+                    cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@DatabaseName", databaseName);
                     cmd.Parameters.AddWithValue("@PropertyId", FetchPropertyId(CheckIfHomeownerExists(paramName)));
                     cmd.Parameters.AddWithValue("@RemarksStatus", paramRemarkStatus);
@@ -260,7 +260,7 @@ namespace PrototypeFinalProject
             {
                 using (SqlCommand cmd = new SqlCommand("INSERTPayment"))
                 {
-                    cmd.CommandType = System.Data.CommandType.StoredProcedure;
+                    cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@DatabaseName", databaseName);  // Pass database name
                     cmd.Parameters.AddWithValue("@homeowner_id", CheckIfHomeownerExists(paramName));  // Check for homeowner ID
                     cmd.Parameters.AddWithValue("@property_id", FetchPropertyId(CheckIfHomeownerExists(paramName)));  // Check for property ID
@@ -295,7 +295,7 @@ namespace PrototypeFinalProject
             {
                 using (SqlCommand cmd = new SqlCommand("UPDATEPayment"))
                 {
-                    cmd.CommandType = System.Data.CommandType.StoredProcedure;
+                    cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@DatabaseName", databaseName); 
                     cmd.Parameters.AddWithValue("@PropertyId", FetchPropertyId(CheckIfHomeownerExists(paramName)));
                     cmd.Parameters.AddWithValue("@HomeownerId", CheckIfHomeownerExists(paramName));
@@ -430,7 +430,7 @@ namespace PrototypeFinalProject
                 {
                     cmd.CommandType = CommandType.StoredProcedure;
                     cmd.Parameters.AddWithValue("@username", paramUsername);
-                    cmd.Parameters.AddWithValue("@password_hash", HashPassword(paramPassword));
+                    cmd.Parameters.AddWithValue("@password_hash", SecurityHelper.HashPassword(paramPassword));
                     cmd.Parameters.AddWithValue("@user_type", paramUserType);
 
 
@@ -454,11 +454,11 @@ namespace PrototypeFinalProject
             return num;
         }
 
-        private string ToNullValues(string paramIsNull) // To return a null in sql if there is no stored information
+        private object ToNullValues(string paramIsNull) // To return a null in sql if there is no stored information
         {
             if (string.IsNullOrEmpty(paramIsNull))
             {
-                return DBNull.Value.ToString();
+                return DBNull.Value;
             }
 
             return paramIsNull;
@@ -494,23 +494,7 @@ namespace PrototypeFinalProject
             userType = paramUserType;
         }
 
-        private string HashPassword(string password)
-        {
-            // Create a new instance of SHA256
-            using (SHA256 sha256 = SHA256.Create())
-            {
-                // Convert the password to a byte array and compute the hash
-                byte[] bytes = sha256.ComputeHash(Encoding.UTF8.GetBytes(password));
-
-                // Convert the byte array to a hexadecimal string
-                StringBuilder result = new StringBuilder();
-                foreach (byte b in bytes)
-                {
-                    result.Append(b.ToString("x2"));
-                }
-                return result.ToString();
-            }
-        }
+        // HashPassword now delegates to the shared SecurityHelper class
 
         /*
          *  SEARCH

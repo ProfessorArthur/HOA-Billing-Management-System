@@ -39,8 +39,8 @@ namespace PrototypeFinalProject
        
 
         public Point mouseLocation;
-        private string userName;
-        private string connectionString;
+        private readonly string userName;
+        private readonly string connectionString;
         public MainForm(string paramUserName, string paramConnectionString)
         {
             connectionString = paramConnectionString;
@@ -51,7 +51,7 @@ namespace PrototypeFinalProject
             PassUserName();
 
            
-            this.FormBorderStyle = FormBorderStyle.None;
+            FormBorderStyle = FormBorderStyle.None;
             SetRoundedCorners(10);
 
         }
@@ -59,12 +59,14 @@ namespace PrototypeFinalProject
 
         private void BtnAccount_MainForm_Click(object sender, EventArgs e)
         {
-            throw new NotImplementedException();
+            pnlDashboard.Visible = false;
+            pnlSetting.Visible = false;
+            pnlAccount.Visible = true;
         }
 
         private void PassUserName()
         {
-            this.pnlDashboard.GetUser = userName;
+            pnlDashboard.GetUser = userName;
         }
 
 
@@ -74,13 +76,13 @@ namespace PrototypeFinalProject
             path.StartFigure();
 
             path.AddArc(new Rectangle(0, 0, radius, radius), 180, 90);
-            path.AddArc(new Rectangle(this.Width - radius, 0, radius, radius), 270, 90);
-            path.AddArc(new Rectangle(this.Width - radius, this.Height - radius, radius, radius), 0, 90);
-            path.AddArc(new Rectangle(0, this.Height - radius, radius, radius), 90, 90);
+            path.AddArc(new Rectangle(Width - radius, 0, radius, radius), 270, 90);
+            path.AddArc(new Rectangle(Width - radius, Height - radius, radius, radius), 0, 90);
+            path.AddArc(new Rectangle(0, Height - radius, radius, radius), 90, 90);
 
             path.CloseFigure();
 
-            this.Region = new Region(path);
+            Region = new Region(path);
         }
 
         protected override void OnResize(EventArgs e)
@@ -89,7 +91,7 @@ namespace PrototypeFinalProject
             SetRoundedCorners(10);
         }
 
-        private void btnExit_Click(object sender, EventArgs e)
+        private void BtnExit_Click(object sender, EventArgs e)
         {
             Application.Exit();
         }
@@ -99,59 +101,59 @@ namespace PrototypeFinalProject
 
         }
 
-        private void pnlTop_MouseDown(object sender, MouseEventArgs e)
+        private void PnlTop_MouseDown(object sender, MouseEventArgs e)
         {
             mouseLocation = new Point(-e.X, -e.Y);
         }
 
-        private void pnlTop_MouseMove(object sender, MouseEventArgs e)
+        private void PnlTop_MouseMove(object sender, MouseEventArgs e)
         {
             if (e.Button == MouseButtons.Left)
             {
-                Point mousePose = Control.MousePosition;
+                Point mousePose = MousePosition;
                 mousePose.Offset(mouseLocation.X, mouseLocation.Y);
                 Location = mousePose;
             }
         }
 
-        public void loadForm(object Form)
+        public void LoadForm(object Form)
         {
             
         }
 
-        private void btnDashboard_MainForm_Click(object sender, EventArgs e)
+        private void BtnDashboard_MainForm_Click(object sender, EventArgs e)
         {
             pnlDashboard.Visible = true;
             pnlSetting.Visible = false;
             pnlAccount.Visible = false;
         }
 
-        private void btnSetting_MainForm_Click(object sender, EventArgs e)
+        private void BtnSetting_MainForm_Click(object sender, EventArgs e)
         {
             pnlDashboard.Visible = false;
             pnlSetting.Visible = true;
             pnlAccount.Visible = false;
         }
 
-        private void btnAccount_Click(object sender, EventArgs e)
+        private void BtnAccount_Click(object sender, EventArgs e)
         {
             pnlDashboard.Visible = false;
             pnlSetting.Visible = false;
             pnlAccount.Visible = true;
         }
 
-        private void pnlMain_Paint(object sender, PaintEventArgs e)
+        private void PnlMain_Paint(object sender, PaintEventArgs e)
         {
 
         }
 
-        private void btnAdd_MainFormm_Click(object sender, EventArgs e)
+        private void BtnAdd_MainFormm_Click(object sender, EventArgs e)
         {
             SelectDatabase selectDatabase = SelectDatabase.GetInstance();          
             selectDatabase.Show();
         }      
 
-        private void pnlTop_Paint(object sender, PaintEventArgs e)
+        private void PnlTop_Paint(object sender, PaintEventArgs e)
         {
 
         }

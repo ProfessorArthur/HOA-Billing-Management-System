@@ -17,32 +17,32 @@ namespace PrototypeFinalProject
             InitializeComponent();
         }
 
-        private void panel2_MouseDown(object sender, MouseEventArgs e)
+        private void Panel2_MouseDown(object sender, MouseEventArgs e)
         {
 
         }
 
-        private void panel2_MouseMove(object sender, MouseEventArgs e)
+        private void Panel2_MouseMove(object sender, MouseEventArgs e)
         {
 
         }
 
-        private void btnMinimize_Click(object sender, EventArgs e)
+        private void BtnMinimize_Click(object sender, EventArgs e)
         {
 
         }
 
-        private void tabPage1_Click(object sender, EventArgs e)
+        private void TabPage1_Click(object sender, EventArgs e)
         {
 
         }
 
-        private void btnExit_Click(object sender, EventArgs e)
+        private void BtnExit_Click(object sender, EventArgs e)
         {
 
         }
 
-        private void btnExit_Click_1(object sender, EventArgs e)
+        private void BtnExit_Click_1(object sender, EventArgs e)
         {
             Application.Exit();
         }

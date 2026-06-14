@@ -11,7 +11,7 @@ namespace PrototypeFinalProject
 {
     internal class PrinterManagement
     {
-        private string _printerName;
+        private readonly string _printerName;
 
         public PrinterManagement(string printerName)
         {

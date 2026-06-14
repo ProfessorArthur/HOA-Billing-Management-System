@@ -15,7 +15,7 @@ namespace PrototypeFinalProject
     {
 
         private static PaymentReal _instance;
-        private static PaymentForm inputForm = PaymentForm.GetInstance();
+        private static readonly PaymentForm inputForm = PaymentForm.GetInstance();
         private int homeownerid = 0;
         private int propertyid = 0;
         private string connectionString;
@@ -41,7 +41,7 @@ namespace PrototypeFinalProject
         {
             btnInsertPayment.Click += InsertHomeownerPayment;
             btnUpdatePayment.Click += UpdateHomeownerPayment;
-            btnExit.Click += btnExit_Click;
+            btnExit.Click += BtnExit_Click;
         }
 
         public void SetPropertyId(int paramPropertyId)
@@ -49,9 +49,9 @@ namespace PrototypeFinalProject
             propertyid = paramPropertyId;
         }
 
-        private void btnExit_Click(object sender, EventArgs e)
+        private void BtnExit_Click(object sender, EventArgs e)
         {
-            this.Close();
+            Close();
         }
 
         public void SetConnectionString(string paramConnectionString)

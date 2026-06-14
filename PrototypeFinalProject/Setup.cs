@@ -17,12 +17,12 @@ namespace PrototypeFinalProject
             InitializeComponent();
         }
 
-        private void btnLogin_LoginForm_Click(object sender, EventArgs e)
+        private void BtnLogin_LoginForm_Click(object sender, EventArgs e)
         {
 
         }
 
-        private void btnExit_Click(object sender, EventArgs e)
+        private void BtnExit_Click(object sender, EventArgs e)
         {
             Application.Exit();
         }

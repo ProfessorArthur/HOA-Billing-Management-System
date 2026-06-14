@@ -20,7 +20,7 @@ namespace PrototypeFinalProject
     {
         public Point mouseLocation;
         private static PaymentForm _instance;
-        CrudOperationManager crud = CrudOperationManager.GetInstance();
+        readonly CrudOperationManager crud = CrudOperationManager.GetInstance();
         private string operationMethod;
         private string databaseName;
         private int homeowner = 0;
@@ -30,7 +30,7 @@ namespace PrototypeFinalProject
         {
             InitializeComponent();
             SetEventHandlers();
-            this.FormBorderStyle = FormBorderStyle.None;
+            FormBorderStyle = FormBorderStyle.None;
             SetRoundedCorners(10);
         }
 
@@ -43,23 +43,13 @@ namespace PrototypeFinalProject
         {
             Button clickedButton = sender as Button;
 
-            if (clickedButton.Text == "Next") 
+            if (clickedButton.Text == "Next")
+            {
+                tbControlPaymentForm_PaymentForm.SelectedIndex += 1;
+            }
+            else if (clickedButton.Text == "Confirm")
             {
                 ProcessHomeowner(operationMethod);
-               
-            }
-
-            if (clickedButton.Text == "Confirm")
-            {
-                ProcessHomeowner(operationMethod);
-
-            }
-
-            // CHANGE IT BACK LATER DEBUGGING PURPOSES
-            /*
-             else if (clickedButton.Text == "Confirm")
-            {
-                ProcessOperationMethod();
             }
             else if (clickedButton.Text == "Back")
             {
@@ -69,7 +59,6 @@ namespace PrototypeFinalProject
             {
                 MessageBox.Show("Homeowner Process Error: NextHomeownerForm - Invalid Button", "Error");
             }
-             */
         }
 
 
@@ -79,10 +68,9 @@ namespace PrototypeFinalProject
 
         private bool UserNumberSanitation(string stringNumber)
         {
-            float finalFloat;
 
-            if(!float.TryParse(stringNumber, out finalFloat))
-            {              
+            if (!float.TryParse(stringNumber, out float finalFloat))
+            {
                 return true;
             }
 
@@ -255,11 +243,11 @@ namespace PrototypeFinalProject
             return num;
         }
 
-        private string ToNullValues(string paramIsNull) // To return a null in sql if there is no stored information
+        private object ToNullValues(string paramIsNull) // To return a null in sql if there is no stored information
         {
             if (string.IsNullOrEmpty(paramIsNull))
             {
-                return DBNull.Value.ToString();
+                return DBNull.Value;
             }
 
             return paramIsNull;
@@ -777,13 +765,13 @@ namespace PrototypeFinalProject
 
         public void SetEventHandlers()
         {
-            this.btnNextHomeowner_PaymentForm.Click += ControlHomeownerPaymentForm;
-            this.btnNextProperty_PaymentForm.Click += ControlHomeownerPaymentForm;
-            this.btnConfirm_PaymentForm.Click += ControlHomeownerPaymentForm;
+            btnNextHomeowner_PaymentForm.Click += ControlHomeownerPaymentForm;
+            btnNextProperty_PaymentForm.Click += ControlHomeownerPaymentForm;
+            btnConfirm_PaymentForm.Click += ControlHomeownerPaymentForm;
             
-            this.btnBackwardProperty_PaymentForm.Click += ControlHomeownerPaymentForm;
-            this.btnBackwardPayment_PaymentForm.Click += ControlHomeownerPaymentForm;
-            this.printDocument_PaymentForm.Click += PrintHomeowner;
+            btnBackwardProperty_PaymentForm.Click += ControlHomeownerPaymentForm;
+            btnBackwardPayment_PaymentForm.Click += ControlHomeownerPaymentForm;
+            printDocument_PaymentForm.Click += PrintHomeowner;
         }
 
         public void PrintHomeowner(object sender, EventArgs e)
@@ -837,13 +825,13 @@ namespace PrototypeFinalProject
             path.StartFigure();
 
             path.AddArc(new Rectangle(0, 0, radius, radius), 180, 90);
-            path.AddArc(new Rectangle(this.Width - radius, 0, radius, radius), 270, 90);
-            path.AddArc(new Rectangle(this.Width - radius, this.Height - radius, radius, radius), 0, 90);
-            path.AddArc(new Rectangle(0, this.Height - radius, radius, radius), 90, 90);
+            path.AddArc(new Rectangle(Width - radius, 0, radius, radius), 270, 90);
+            path.AddArc(new Rectangle(Width - radius, Height - radius, radius, radius), 0, 90);
+            path.AddArc(new Rectangle(0, Height - radius, radius, radius), 90, 90);
 
             path.CloseFigure();
 
-            this.Region = new Region(path);
+            Region = new Region(path);
         }
 
         protected override void OnResize(EventArgs e)
@@ -852,27 +840,27 @@ namespace PrototypeFinalProject
             SetRoundedCorners(10);
         }
 
-        private void btnExit_Click(object sender, EventArgs e)
+        private void BtnExit_Click(object sender, EventArgs e)
         {
             Hide();
         }
 
-        private void pnlTop_MouseDown(object sender, MouseEventArgs e)
+        private void PnlTop_MouseDown(object sender, MouseEventArgs e)
         {
             mouseLocation = new Point(-e.X, -e.Y);
         }
 
-        private void pnlTop_MouseMove(object sender, MouseEventArgs e)
+        private void PnlTop_MouseMove(object sender, MouseEventArgs e)
         {
             if (e.Button == MouseButtons.Left)
             {
-                Point mousePose = Control.MousePosition;
+                Point mousePose = MousePosition;
                 mousePose.Offset(mouseLocation.X, mouseLocation.Y);
                 Location = mousePose;
             }
         }
 
-        private void btnCancel_PaymentForm_Click(object sender, EventArgs e)
+        private void BtnCancel_PaymentForm_Click(object sender, EventArgs e)
         {
             Hide();
         }
@@ -905,7 +893,7 @@ namespace PrototypeFinalProject
 
 
 
-        private void txtName_PaymentForm_TextChanged(object sender, EventArgs e)
+        private void TxtName_PaymentForm_TextChanged(object sender, EventArgs e)
         {
 
         }
@@ -915,7 +903,7 @@ namespace PrototypeFinalProject
 
         }
 
-        public String DatabaseCredentials()
+        public string DatabaseCredentials()
         {
             var builder = new SqlConnectionStringBuilder
             {

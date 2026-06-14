@@ -19,8 +19,8 @@ namespace PrototypeFinalProject
 
         public RoundPanel()
         {
-            this.BackColor = Color.White; // Default background color
-            this.ResizeRedraw = true; // Redraw on resize
+            BackColor = Color.White; // Default background color
+            ResizeRedraw = true; // Redraw on resize
             InitializeComponent();
             
         }
@@ -33,7 +33,7 @@ namespace PrototypeFinalProject
             set
             {
                 cornerRadius = value;
-                this.Invalidate();
+                Invalidate();
             }
         }
 
@@ -45,7 +45,7 @@ namespace PrototypeFinalProject
             set
             {
                 borderColor = value;
-                this.Invalidate();
+                Invalidate();
             }
         }
 
@@ -57,7 +57,7 @@ namespace PrototypeFinalProject
             set
             {
                 borderWidth = value;
-                this.Invalidate();
+                Invalidate();
             }
         }
 
@@ -84,15 +84,15 @@ namespace PrototypeFinalProject
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
             // Calculate bounds for the fill and border paths
-            Rectangle fillBounds = new Rectangle(0, 0, this.Width, this.Height);
-            Rectangle borderBounds = new Rectangle(borderWidth, borderWidth, this.Width - borderWidth * 2, this.Height - borderWidth * 2);
+            Rectangle fillBounds = new Rectangle(0, 0, Width, Height);
+            Rectangle borderBounds = new Rectangle(borderWidth, borderWidth, Width - borderWidth * 2, Height - borderWidth * 2);
 
             // Draw background with rounded corners
             using (GraphicsPath fillPath = GetRoundedRectanglePath(fillBounds, CornerRadius))
-            using (SolidBrush brush = new SolidBrush(this.BackColor))
+            using (SolidBrush brush = new SolidBrush(BackColor))
             {
                 e.Graphics.FillPath(brush, fillPath);
-                this.Region = new Region(fillPath); // Set the control's region to the rounded rectangle
+                Region = new Region(fillPath); // Set the control's region to the rounded rectangle
             }
 
             // Draw border with rounded corners, if border width is greater than 0

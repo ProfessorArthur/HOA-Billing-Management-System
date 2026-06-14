@@ -37,7 +37,7 @@ namespace PrototypeFinalProject
         private bool isConnectedToDatabase = false; // Same as here
         private bool hasFileChosen = false; // DEBUG Changed et to false later
         private string DatabaseName;
-        CrudOperationManager database = CrudOperationManager.GetInstance();
+        readonly CrudOperationManager database = CrudOperationManager.GetInstance();
         public Setting()
         {
             InitializeComponent();
@@ -54,16 +54,16 @@ namespace PrototypeFinalProject
          */
         private void AddListeners()
         {
-            this.btnBrowseExcel_Setting.Click += SearchForExcelFile;
-            this.btnCreateNewDatabse_Setting.Click += StartCreatingNewDatabase;
+            btnBrowseExcel_Setting.Click += SearchForExcelFile;
+            btnCreateNewDatabse_Setting.Click += StartCreatingNewDatabase;
 
 
-            this.btnExcelToDatabase_Setting.Click += ConfirmExcelMigration;
+            btnExcelToDatabase_Setting.Click += ConfirmExcelMigration;
 
-            this.cboBoxDatabaseList_Setting.Click += FetchExistingDatabase;
+            cboBoxDatabaseList_Setting.Click += FetchExistingDatabase;
             btnRegisterUser_Settings.Click += ValidateRegisterUser;
 
-            this.cboBoxDatabaseList_Setting.SelectedIndexChanged += SelectExistingDatabase;
+            cboBoxDatabaseList_Setting.SelectedIndexChanged += SelectExistingDatabase;
         }
 
         private void Setting_Load(object sender, EventArgs e)
@@ -183,7 +183,7 @@ namespace PrototypeFinalProject
             }
         }
 
-        public Object StringToDate(string paramDate)
+        public object StringToDate(string paramDate)
         {
             if (DateTime.TryParse(paramDate, out DateTime date))
             {
@@ -237,7 +237,7 @@ namespace PrototypeFinalProject
                 /*
                  *  Still in progress, i will just temporarily add number to N/A because it  solves that problem of dupes for no reason.
                  */
-                if (String.IsNullOrEmpty(homeownerName))
+                if (string.IsNullOrEmpty(homeownerName))
                 {
                     homeownerName = $"N/A{i}";    
                     InsertHomeowner(homeownerName, contactNo, email);
@@ -392,7 +392,14 @@ namespace PrototypeFinalProject
                 cmd.Parameters.AddWithValue("@hoa_monthly", paramHoaMonthly);
                 cmd.Parameters.AddWithValue("@balance", paramBalance);
                 cmd.Parameters.AddWithValue("@no_of_months", StringDecimalInt(paramNoOfMonths));
-                cmd.Parameters.AddWithValue("@last_payment", StringToDate(ToNullValues(paramLastPayment)));
+                if (string.IsNullOrEmpty(paramLastPayment))
+                {
+                    cmd.Parameters.AddWithValue("@last_payment", DBNull.Value);
+                }
+                else
+                {
+                    cmd.Parameters.AddWithValue("@last_payment", StringToDate(paramLastPayment));
+                }
 
                 try
                 {
@@ -414,11 +421,11 @@ namespace PrototypeFinalProject
             return num;
         }
 
-        private string ToNullValues(string paramIsNull) // To return a null in sql if there is no stored information
+        private object ToNullValues(string paramIsNull) // To return a null in sql if there is no stored information
         {
             if (string.IsNullOrEmpty(paramIsNull))
             {
-                return DBNull.Value.ToString();
+                return DBNull.Value;
             }
 
             return paramIsNull;
@@ -684,12 +691,12 @@ namespace PrototypeFinalProject
 
         public void ValidateRegisterUser(object sender, EventArgs e)
         {
-            if (String.IsNullOrEmpty(txtBoxUserName_Settings.Text))
+            if (string.IsNullOrEmpty(txtBoxUserName_Settings.Text))
             {
                 MessageBox.Show("Username is Empty", "Warning");
                 return;
             }
-            if (String.IsNullOrEmpty(txtBoxPassword_Settings.Text))
+            if (string.IsNullOrEmpty(txtBoxPassword_Settings.Text))
             {
                 MessageBox.Show("Username is Empty", "Warning");
                 return;
@@ -775,7 +782,7 @@ namespace PrototypeFinalProject
 
       
 
-        public String DatabaseCredentials()
+        public string DatabaseCredentials()
         {
             var builder = new SqlConnectionStringBuilder
             {
@@ -789,7 +796,7 @@ namespace PrototypeFinalProject
 
         }
 
-        public String DatabaseCredentials(string databaseName)
+        public string DatabaseCredentials(string databaseName)
         {
             var builder = new SqlConnectionStringBuilder
             {

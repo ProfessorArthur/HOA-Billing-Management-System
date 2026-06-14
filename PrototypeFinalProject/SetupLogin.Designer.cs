@@ -100,7 +100,7 @@
             this.Setup.Size = new System.Drawing.Size(592, 321);
             this.Setup.TabIndex = 0;
             this.Setup.Text = "Setup";
-            this.Setup.Click += new System.EventHandler(this.tabPage1_Click);
+            this.Setup.Click += new System.EventHandler(this.TabPage1_Click);
             // 
             // btnSetup_Setup
             // 
@@ -415,7 +415,7 @@
             this.btnExit.Size = new System.Drawing.Size(41, 30);
             this.btnExit.TabIndex = 2;
             this.btnExit.UseVisualStyleBackColor = true;
-            this.btnExit.Click += new System.EventHandler(this.btnExit_Click_1);
+            this.btnExit.Click += new System.EventHandler(this.BtnExit_Click_1);
             // 
             // btnMinimize
             // 

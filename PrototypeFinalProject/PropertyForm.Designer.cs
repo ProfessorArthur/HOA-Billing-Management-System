@@ -78,7 +78,7 @@
             this.btnExit.Size = new System.Drawing.Size(35, 30);
             this.btnExit.TabIndex = 2;
             this.btnExit.UseVisualStyleBackColor = true;
-            this.btnExit.Click += new System.EventHandler(this.btnExit_Click);
+            this.btnExit.Click += new System.EventHandler(this.BtnExit_Click);
             // 
             // dataGridViewPropertyForm
             // 
